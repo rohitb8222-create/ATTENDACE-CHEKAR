@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Employee Attendance Dashboard</title>
+    <!-- Google Fonts for professional typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #1e3a8a;
+            --secondary-color: #3b82f6;
+            --accent-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --background-color: #f1f5f9;
+            --card-background: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: var(--background-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header Styles */
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), #2563eb);
+            color: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(30, 58, 138, 0.15);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+        }
+
+        .header p {
+            font-size: 14px;
+            color: #bfdbfe;
+        }
+
+        /* Search Box Card */
+        .search-card {
+            background: var(--card-background);
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            margin-bottom: 30px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: flex-end;
+        }
+
+        .form-group {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            font-size: 15px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+
+        .btn-search {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            font-size: 15px;
+            font-weight: 500;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            height: 48px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-search:hover {
+            background-color: #2563eb;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+        }
+
+        /* Status & Alert Messages */
+        .alert {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            font-size: 14px;
+            display: none;
+        }
+        .alert-info { background-color: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+        .alert-danger { background-color: #fef2f2; color: #991b1b; border: 1px solid #fca5a5; }
+        .alert-success { background-color: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+
+        /* Dashboard Grid Layout */
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        @media (min-width: 768px) {
+            .dashboard-layout {
+                grid-template-columns: 350px 1fr;
+            }
+        }
+
+        /* Profile Card */
+        .profile-card {
+            background: var(--card-background);
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            height: fit-content;
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            background: #e0e7ff;
+            color: var(--primary-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: 600;
+            margin: 0 auto 20px auto;
+        }
+
+        .profile-name {
+            text-align: center;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 5px;
+        }
+
+        .profile-id {
+            text-align: center;
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 25px;
+        }
+
+        .detail-group {
+            border-top: 1px solid var(--border-color);
+            padding: 12px 0;
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+        }
+
+        .detail-label {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .detail-value {
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        /* Stats Blocks Row */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: var(--card-background);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            border-left: 4px solid var(--secondary-color);
+        }
+        .stat-card.present { border-left-color: var(--accent-color); }
+        .stat-card.absent { border-left-color: var(--danger-color); }
+        .stat-card.halfday { border-left-color: var(--warning-color); }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-top: 5px;
+        }
+
+        /* Table Card Container */
+        .table-card {
+            background: var(--card-background);
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        .table-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        th {
+            background-color: #f8fafc;
+            color: var(--text-muted);
+            font-weight: 600;
+            padding: 14px 16px;
+            border-bottom: 2px solid var(--border-color);
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-main);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background-color: #f8fafc;
+        }
+
+        /* Status Badges */
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .badge-present { background-color: #d1fae5; color: #065f46; }
+        .badge-absent { background-color: #fee2e2; color: #991b1b; }
+        .badge-halfday { background-color: #fef3c7; color: #92400e; }
+        .badge-generic { background-color: #f1f5f9; color: #475569; }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-radius: 50%;
+            border-top: 3px solid var(--secondary-color);
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Main Top Header -->
+        <div class="header">
+            <h1>Employee Attendance Tracker Dashboard</h1>
+            <p>Google Sheet CSV मधून ऑटोमॅटिक डेटा फेचिंग आणि मंथ-वाईज अटेंडन्स रिपोर्ट</p>
+        </div>
+
+        <!-- Search Controls -->
+        <div class="search-card">
+            <div class="form-group">
+                <label for="empIdInput">Employee ID (Emp ID / Code)</label>
+                <input type="text" id="empIdInput" class="form-control" placeholder="उदा. 101, EMP002 इ." autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label for="monthFilter">महिना निवडा (Optional)</label>
+                <select id="monthFilter" class="form-control">
+                    <option value="ALL">सर्व उपलब्ध महिने (All Months)</option>
+                </select>
+            </div>
+            <button id="searchBtn" class="btn-search">
+                <span id="loaderIcon" class="loader hidden"></span>
+                डेटा सर्च करा
+            </button>
+        </div>
+
+        <!-- System Alerts messages -->
+        <div id="statusAlert" class="alert alert-info">डेटा लोड होत आहे, कृपया प्रतीक्षा करा...</div>
+
+        <!-- Main Dashboard View Container -->
+        <div id="dashboardView" class="dashboard-layout hidden">
+            
+            <!-- Left Side Panel: Employee Info -->
+            <div class="profile-card">
+                <div class="profile-avatar" id="avatarLetter">E</div>
+                <div class="profile-name" id="empNameDisplay">Employee Name</div>
+                <div class="profile-id" id="empIdDisplay">ID: ---</div>
+                
+                <div class="detail-group">
+                    <span class="detail-label">Department</span>
+                    <span class="detail-value" id="deptDisplay">---</span>
+                </div>
+                <div class="detail-group">
+                    <span class="detail-label">Designation</span>
+                    <span class="detail-value" id="desigDisplay">---</span>
+                </div>
+                <div class="detail-group">
+                    <span class="detail-label">Total Records Found</span>
+                    <span class="detail-value" id="totalRecordsDisplay">0</span>
+                </div>
+            </div>
+
+            <!-- Right Side Panel: Attendance Metrics & Detailed Log Table -->
+            <div>
+                <!-- Key Quick Metrics Overview Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card present">
+                        <div class="stat-label">एकूण हजेरी (Present)</div>
+                        <div class="stat-value" id="presentCount">0</div>
+                    </div>
+                    <div class="stat-card absent">
+                        <div class="stat-label">एकूण गैरहजेरी (Absent)</div>
+                        <div class="stat-value" id="absentCount">0</div>
+                    </div>
+                    <div class="stat-card halfday">
+                        <div class="stat-label">हाफ डे (Half Day)</div>
+                        <div class="stat-value" id="halfdayCount">0</div>
+                    </div>
+                </div>
+
+                <!-- Detailed Records Spreadsheet Table -->
+                <div class="table-card">
+                    <div class="table-title">
+                        <span>अटेंडन्स लॉग तपशील (Detailed Log Records)</span>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table id="attendanceTable">
+                            <thead>
+                                <tr id="tableHeaderRow">
+                                    <!-- Dynamic headers will be injected here -->
+                                </tr>
+                            </thead>
+                            <tbody id="tableBodyRows">
+                                <!-- Dynamic rows will be injected here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Configuration: URL of your published Google Sheet CSV
+        const csvUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRtuZ69cpWfFzw5sbxQXqrRULA84Nvp20cxa9o_90hTVdWmqsiMGMg7JNPlKmTI6eReFLvwzIgKbxWc/pub?output=csv';
+        
+        let globalRawData = [];
+        let globalHeaders = [];
+        
+        // Element selectors
+        const empIdInput = document.getElementById('empIdInput');
+        const monthFilter = document.getElementById('monthFilter');
+        const searchBtn = document.getElementById('searchBtn');
+        const loaderIcon = document.getElementById('loaderIcon');
+        const statusAlert = document.getElementById('statusAlert');
+        const dashboardView = document.getElementById('dashboardView');
+        
+        // Core application logic on load
+        window.addEventListener('DOMContentLoaded', () => {
+            loadGoogleSheetData();
+            
+            // Add trigger on Enter key inside the text field
+            empIdInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    performSearch();
+                }
+            });
+            
+            searchBtn.addEventListener('click', performSearch);
+            monthFilter.addEventListener('change', performSearch);
+        });
+
+        // Fetch and parse data asynchronously from Google Sheet Published link
+        async function loadGoogleSheetData() {
+            showAlert('Google Sheet मधून लाईव्ह अटेंडन्स डेटा लोड होत आहे...', 'info');
+            setLoading(true);
+            
+            try {
+                const response = await fetch(csvUrl);
+                if (!response.ok) throw new Error("Network Response error encountered.");
+                
+                const csvText = await response.text();
+                parseCSVData(csvText);
+                
+                showAlert('सर्व डेटा यशस्वीरित्या लोड झाला आहे! कृपया तुमचा Employee ID टाकून सर्च करा.', 'success');
+            } catch (error) {
+                console.error(error);
+                showAlert('डेटा लोड करताना त्रुटी आली. कृपया तुमची Google Sheet लिंक पब्लिक (Publish to Web) असल्याची खात्री करा.', 'danger');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        // CSV parsing implementation handling simple quotes and commas
+        function parseCSVData(text) {
+            const lines = text.split(/\r?\n/);
+            if (lines.length === 0 || lines[0].trim() === '') return;
+            
+            // Parse headers safely
+            globalHeaders = splitCSVLine(lines[0]);
+            
+            globalRawData = [];
+            let uniqueMonths = new Set();
+            
+            // Look up indices for dynamically auto-populating filters or mapping
+            let monthColIndex = findColumnIndex(['month', 'महिना', 'date', 'तारीख']);
+            
+            for (let i = 1; i < lines.length; i++) {
+                if (lines[i].trim() === '') continue;
+                const columns = splitCSVLine(lines[i]);
+                
+                // Construct object mapping header -> value
+                let rowObj = {};
+                globalHeaders.forEach((header, index) => {
+                    rowObj[header.trim()] = columns[index] ? columns[index].trim() : '';
+                });
+                
+                globalRawData.push(rowObj);
+                
+                // Handle dynamic months aggregation for filter dropdown
+                if (monthColIndex !== -1 && columns[monthColIndex]) {
+                    let mVal = columns[monthColIndex].trim();
+                    if (mVal) uniqueMonths.add(mVal);
+                }
+            }
+            
+            // Populate Month Filter Dropdown dynamically
+            if (uniqueMonths.size > 0) {
+                uniqueMonths.forEach(m => {
+                    const opt = document.createElement('option');
+                    opt.value = m;
+                    opt.textContent = m;
+                    monthFilter.appendChild(opt);
+                });
+            }
+        }
+
+        function splitCSVLine(line) {
+            // Simple split regex or function that honors standard CSV format commas
+            let result = [];
+            let current = '';
+            let inQuotes = false;
+            
+            for (let i = 0; i < line.length; i++) {
+                let char = line[i];
+                if (char === '"') {
+                    inQuotes = !inQuotes;
+                } else if (char === ',' && !inQuotes) {
+                    result.push(current);
+                    current = '';
+                } else {
+                    current += char;
+                }
+            }
+            result.push(current);
+            return result.map(v => v.replace(/^"|"$/g, '').trim());
+        }
+
+        function findColumnIndex(possibleNames) {
+            if (!globalHeaders) return -1;
+            return globalHeaders.findIndex(h => 
+                possibleNames.some(name => h.toLowerCase().includes(name.toLowerCase()))
+            );
+        }
+
+        // Perform lookups based on filters and User inputs
+        function performSearch() {
+            const searchId = empIdInput.value.trim().toLowerCase();
+            const selectedMonth = monthFilter.value;
+            
+            if (!searchId) {
+                showAlert('कृपया आधी Employee ID प्रविष्ट (Type) करा!', 'danger');
+                dashboardView.classList.add('hidden');
+                return;
+            }
+            
+            // Auto identify dynamic column key for Employee ID mapping
+            let idKey = globalHeaders.find(h => {
+                const low = h.toLowerCase();
+                return low.includes('id') || low.includes('code') || low.includes('emp') || low.includes('कर्मचारी');
+            }) || globalHeaders[0];
+            
+            let monthKey = globalHeaders.find(h => {
+                const low = h.toLowerCase();
+                return low.includes('month') || low.includes('महिना') || low.includes('date') || low.includes('तारीख');
+            });
+
+            // Filter data matching employee code
+            let employeeRecords = globalRawData.filter(row => {
+                return row[idKey] && row[idKey].toLowerCase() === searchId;
+            });
+            
+            if (employeeRecords.length === 0) {
+                showAlert(`Employee ID "${empIdInput.value}" चा कोणताही रेकॉर्ड सापडला नाही!`, 'danger');
+                dashboardView.classList.add('hidden');
+                return;
+            }
+            
+            // Filter further by month selection if specified
+            if (selectedMonth !== 'ALL' && monthKey) {
+                employeeRecords = employeeRecords.filter(row => row[monthKey] === selectedMonth);
+            }
+            
+            // Render profile and calculations metrics dashboards
+            showAlert(`एकूण ${employeeRecords.length} रेकॉर्ड सापडले.`, 'success');
+            renderDashboard(employeeRecords);
+        }
+
+        function renderDashboard(records) {
+            dashboardView.classList.remove('hidden');
+            
+            // Find explicit common detail keys dynamically
+            let nameKey = findHeaderKey(['name', 'नाव', 'employee name']);
+            let deptKey = findHeaderKey(['dept', 'department', 'विभाग']);
+            let desigKey = findHeaderKey(['desig', 'designation', 'पद']);
+            let statusKey = findHeaderKey(['status', 'attendance', 'हजेरी', 'present', 'remark']);
+            
+            // Populate Basic Profile Details Card
+            const firstRow = records[0];
+            const empName = nameKey ? firstRow[nameKey] : 'Unknown Employee';
+            document.getElementById('empNameDisplay').textContent = empName;
+            document.getElementById('avatarLetter').textContent = empName.charAt(0).toUpperCase();
+            
+            let idKey = findHeaderKey(['id', 'code', 'emp']);
+            document.getElementById('empIdDisplay').textContent = `ID: ${idKey ? firstRow[idKey] : empIdInput.value}`;
+            
+            document.getElementById('deptDisplay').textContent = deptKey ? firstRow[deptKey] : 'N/A';
+            document.getElementById('desigDisplay').textContent = desigKey ? firstRow[desigKey] : 'N/A';
+            document.getElementById('totalRecordsDisplay').textContent = records.length;
+            
+            // Compute Attendance Summary Metrics Counts
+            let presents = 0;
+            let absents = 0;
+            let halfDays = 0;
+            
+            records.forEach(row => {
+                if (statusKey && row[statusKey]) {
+                    const statusVal = row[statusKey].toLowerCase();
+                    if (statusVal.includes('p') || statusVal.includes('present') || statusVal.includes('हजर')) {
+                        presents++;
+                    } else if (statusVal.includes('a') || statusVal.includes('absent') || statusVal.includes('गैर')) {
+                        absents++;
+                    } else if (statusVal.includes('h') || statusVal.includes('half') || statusVal.includes('अर्धा')) {
+                        halfDays++;
+                    } else {
+                        // generic fallback mapping logic if matches nothing specific
+                        presents++;
+                    }
+                } else {
+                    presents++; // fallback standard
+                }
+            });
+            
+            document.getElementById('presentCount').textContent = presents;
+            document.getElementById('absentCount').textContent = absents;
+            document.getElementById('halfdayCount').textContent = halfDays;
+            
+            // Render Dynamic Data Spreadsheet Table Logs
+            renderAttendanceTable(records, statusKey);
+        }
+
+        function renderAttendanceTable(records, statusKey) {
+            const headerRow = document.getElementById('tableHeaderRow');
+            const bodyRows = document.getElementById('tableBodyRows');
+            
+            // Clean entries
+            headerRow.innerHTML = '';
+            bodyRows.innerHTML = '';
+            
+            // Append header titles
+            globalHeaders.forEach(h => {
+                const th = document.createElement('th');
+                th.textContent = h;
+                headerRow.appendChild(th);
+            });
+            
+            // Append tabular row records
+            records.forEach(row => {
+                const tr = document.createElement('tr');
+                
+                globalHeaders.forEach(h => {
+                    const td = document.createElement('td');
+                    const val = row[h] || '';
+                    
+                    // If this cell is the attendance indicator field status wrap in elegant badges
+                    if (h === statusKey && val) {
+                        const lowVal = val.toLowerCase();
+                        const badge = document.createElement('span');
+                        badge.className = 'badge';
+                        badge.textContent = val;
+                        
+                        if (lowVal.includes('p') || lowVal.includes('present') || lowVal.includes('हजर')) {
+                            badge.classList.add('badge-present');
+                        } else if (lowVal.includes('a') || lowVal.includes('absent') || lowVal.includes('गैर')) {
+                            badge.classList.add('badge-absent');
+                        } else if (lowVal.includes('h') || lowVal.includes('half') || lowVal.includes('अर्धा')) {
+                            badge.classList.add('badge-halfday');
+                        } else {
+                            badge.classList.add('badge-generic');
+                        }
+                        td.appendChild(badge);
+                    } else {
+                        td.textContent = val;
+                    }
+                    
+                    tr.appendChild(td);
+                });
+                
+                bodyRows.appendChild(tr);
+            });
+        }
+
+        function findHeaderKey(keywords) {
+            return globalHeaders.find(h => 
+                keywords.some(kw => h.toLowerCase().includes(kw.toLowerCase()))
+            ) || null;
+        }
+
+        function showAlert(msg, type) {
+            statusAlert.style.display = 'block';
+            statusAlert.className = `alert alert-${type}`;
+            statusAlert.textContent = msg;
+        }
+
+        function setLoading(isLoading) {
+            if (isLoading) {
+                loaderIcon.classList.remove('hidden');
+                searchBtn.disabled = true;
+            } else {
+                loaderIcon.classList.add('hidden');
+                searchBtn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
